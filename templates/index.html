@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Sales Intelligence Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            overflow-x: hidden;
+            background: linear-gradient(-45deg, #1e3c72, #2a5298, #0f2027, #203a43);
+            background-size: 400% 400%;
+            animation: gradientMove 12s ease infinite;
+            color: white;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50% }
+            50% { background-position: 100% 50% }
+            100% { background-position: 0% 50% }
+        }
+
+        .container {
+            padding: 40px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #00c6ff;
+            color: white;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0072ff;
+            transform: scale(1.05);
+        }
+
+        .toggle-btn {
+            float: right;
+            background: #222;
+        }
+
+        .table {
+            margin-top: 20px;
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            color: black;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table th, .table td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .table th {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .dark-mode {
+            background: #121212 !important;
+            color: white !important;
+        }
+
+        /* ===== Priority Row Colors ===== */
+        .hot-row {
+            background-color: #ff4d4d !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        .warm-row {
+            background-color: #ffd54f !important;
+            color: black;
+            font-weight: bold;
+        }
+
+        .cold-row {
+            background-color: #64b5f6 !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        #loading {
+            margin-top: 15px;
+            font-weight: bold;
+            display: none;
+        }
+
+    </style>
+
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle("dark-mode");
+        }
+
+        function showLoading() {
+            document.getElementById("loading").style.display = "block";
+        }
+
+        function colorRows() {
+            const rows = document.querySelectorAll("table tr");
+
+            rows.forEach(row => {
+                const text = row.innerText;
+
+                if (text.includes("🔥 Hot Lead")) {
+                    row.classList.add("hot-row");
+                } else if (text.includes("📞 Warm Lead")) {
+                    row.classList.add("warm-row");
+                } else if (text.includes("❄ Cold Lead")) {
+                    row.classList.add("cold-row");
+                }
+            });
+        }
+
+        window.onload = colorRows;
+    </script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <button class="toggle-btn" onclick="toggleDarkMode()">🌙 Toggle Dark Mode</button>
+
+    <h1>🚀 AI Sales Lead Intelligence Dashboard</h1>
+    <p style="opacity:0.85;">
+        Predict conversion probability • Rank leads • Recommend actions
+    </p>
+
+    <div class="glass-card">
+
+        <h3>Upload Lead CSV</h3>
+
+        <form action="/predict" method="post" enctype="multipart/form-data" onsubmit="showLoading()">
+            <input type="file" name="file" required>
+            <button type="submit">Generate Predictions</button>
+        </form>
+
+        <div id="loading">
+            🤖 AI analyzing leads... please wait...
+        </div>
+
+        {% if table %}
+            <h3 style="margin-top:30px;">📊 Top 20 Lead Predictions</h3>
+            {{ table|safe }}
+            <br>
+            <a href="/download">
+                <button>⬇ Download Full Predictions</button>
+            </a>
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
